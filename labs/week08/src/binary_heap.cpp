@@ -3,59 +3,70 @@
 #include <stdexcept>
 #include <utility>
 
-namespace {
-[[noreturn]] void todo(const char* operation) {
-    throw std::logic_error(operation);
-}
-}  // namespace
-
 BinaryHeap::BinaryHeap(std::vector<int> values)
     : data_(std::move(values)) {
     heapify();
 }
 
 const int& BinaryHeap::top() const {
-    todo("TODO: implement top()");
+    if (data_.empty()) throw std::out_of_range("top() on empty heap");
+    return data_[0];
 }
 
 void BinaryHeap::push(int value) {
-    (void)value;
-    todo("TODO: implement push() and sift-up");
+    data_.push_back(value);
+    sift_up(data_.size() - 1);
 }
 
 void BinaryHeap::pop() {
-    todo("TODO: implement pop() and sift-down");
+    if (data_.empty()) throw std::out_of_range("pop() on empty heap");
+    data_[0] = data_.back();
+    data_.pop_back();
+    if (!data_.empty()) sift_down(0);
 }
 
 bool BinaryHeap::check_invariant() const {
-    todo("TODO: implement check_invariant()");
+    for (std::size_t i = 1; i < data_.size(); ++i) {
+        if (data_[parent(i)] < data_[i]) return false;
+    }
+    return true;
 }
 
 std::size_t BinaryHeap::parent(std::size_t i) {
-    (void)i;
-    todo("TODO: implement parent()");
+    return (i - 1) / 2;
 }
 
 std::size_t BinaryHeap::left(std::size_t i) {
-    (void)i;
-    todo("TODO: implement left()");
+    return 2 * i + 1;
 }
 
 std::size_t BinaryHeap::right(std::size_t i) {
-    (void)i;
-    todo("TODO: implement right()");
+    return 2 * i + 2;
 }
 
 void BinaryHeap::sift_up(std::size_t i) {
-    (void)i;
-    todo("TODO: implement sift_up()");
+    while (i > 0 && data_[parent(i)] < data_[i]) {
+        std::swap(data_[parent(i)], data_[i]);
+        i = parent(i);
+    }
 }
 
 void BinaryHeap::sift_down(std::size_t i) {
-    (void)i;
-    todo("TODO: implement sift_down()");
+    const std::size_t n = data_.size();
+    while (true) {
+        std::size_t l = left(i);
+        if (l >= n) break;
+        std::size_t larger = l;
+        std::size_t r = right(i);
+        if (r < n && data_[r] > data_[l]) larger = r;
+        if (data_[i] >= data_[larger]) break;
+        std::swap(data_[i], data_[larger]);
+        i = larger;
+    }
 }
 
 void BinaryHeap::heapify() {
-    todo("TODO: implement bottom-up heapify()");
+    for (std::size_t i = data_.size() / 2; i-- > 0;) {
+        sift_down(i);
+    }
 }

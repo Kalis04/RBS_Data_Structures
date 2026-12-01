@@ -70,11 +70,68 @@ void test_duplicate_priorities() {
     assert(observed == expected);
 }
 
+void test_negative_values_and_empty_pop() {
+    BinaryHeap heap({-5, -1, -10, 0, -3});
+    assert(heap.check_invariant());
+
+    const std::vector<int> expected{0, -1, -3, -5, -10};
+    std::vector<int> observed;
+
+    while (!heap.empty()) {
+        observed.push_back(heap.top());
+        heap.pop();
+        assert(heap.check_invariant());
+    }
+
+    assert(observed == expected);
+
+    bool threw = false;
+    try {
+        heap.pop();
+    } catch (const std::out_of_range&) {
+        threw = true;
+    }
+    assert(threw);
+}
+
+void test_one_child_node_and_alternating_ops() {
+    BinaryHeap heap({1, 2, 3, 4, 5, 6});
+    assert(heap.size() == 6);
+    assert(heap.check_invariant());
+    assert(heap.top() == 6);
+
+    heap.push(10);
+    assert(heap.top() == 10);
+    assert(heap.check_invariant());
+
+    heap.pop();
+    assert(heap.top() == 6);
+    assert(heap.check_invariant());
+
+    heap.pop();
+    assert(heap.top() == 5);
+    assert(heap.check_invariant());
+
+    heap.push(4);
+    assert(heap.top() == 5);
+    assert(heap.check_invariant());
+
+    int previous = heap.top();
+    while (!heap.empty()) {
+        assert(heap.top() <= previous);
+        previous = heap.top();
+        heap.pop();
+        assert(heap.check_invariant());
+    }
+}
+
 int main() {
     test_empty_and_single();
     test_sift_up();
     test_heapify_and_repeated_pop();
     test_duplicate_priorities();
+    test_negative_values_and_empty_pop();
+    test_one_child_node_and_alternating_ops();
 
     std::cout << "Week 8 public tests passed.\n";
 }
