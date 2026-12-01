@@ -32,39 +32,51 @@ std::size_t IntCircularQueue::capacity() const {
 }
 
 int& IntCircularQueue::front() {
-    todo("TODO: implement front()");
+    if (empty()) throw std::out_of_range("front() on empty queue");
+    return data_[physical_index(0)];
 }
 
 const int& IntCircularQueue::front() const {
-    todo("TODO: implement front() const");
+    if (empty()) throw std::out_of_range("front() on empty queue");
+    return data_[physical_index(0)];
 }
 
 int& IntCircularQueue::back() {
-    todo("TODO: implement back()");
+    if (empty()) throw std::out_of_range("back() on empty queue");
+    return data_[physical_index(size_ - 1)];
 }
 
 const int& IntCircularQueue::back() const {
-    todo("TODO: implement back() const");
+    if (empty()) throw std::out_of_range("back() on empty queue");
+    return data_[physical_index(size_ - 1)];
 }
 
 void IntCircularQueue::enqueue(int value) {
-    (void)value;
-    todo("TODO: implement enqueue()");
+    if (full()) throw std::length_error("enqueue() on full queue");
+    data_[physical_index(size_)] = value;
+    ++size_;
+    check_invariant();
 }
 
 void IntCircularQueue::dequeue() {
-    todo("TODO: implement dequeue()");
+    if (empty()) throw std::out_of_range("dequeue() on empty queue");
+    front_ = (front_ + 1) % capacity();
+    --size_;
+    check_invariant();
 }
 
 void IntCircularQueue::clear() {
-    todo("TODO: implement clear()");
+    front_ = 0;
+    size_ = 0;
+    check_invariant();
 }
 
 std::size_t IntCircularQueue::physical_index(std::size_t logical_index) const {
-    (void)logical_index;
-    todo("TODO: implement physical_index()");
+    return (front_ + logical_index) % capacity();
 }
 
 void IntCircularQueue::check_invariant() const {
-    todo("TODO: implement check_invariant()");
+    if (data_.empty()) throw std::logic_error("invariant: capacity must be positive");
+    if (size_ > data_.size()) throw std::logic_error("invariant: size exceeds capacity");
+    if (front_ >= data_.size()) throw std::logic_error("invariant: front out of range");
 }
