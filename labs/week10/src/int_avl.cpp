@@ -31,20 +31,41 @@ std::vector<int> IntAVL::inorder() const {
 }
 bool IntAVL::insert(int key) { return insert_at(root_, key); }
 void IntAVL::refresh(Node* p) noexcept {
-    // TODO 1: cache the correct subtree height.
-    (void)p;
+    if (!p) return;
+    const int lh = p->left ? p->left->height : 0;
+    const int rh = p->right ? p->right->height : 0;
+    p->height = 1 + std::max(lh, rh);
 }
 void IntAVL::rotate_left(Node*& link) noexcept {
-    // TODO 2: preserve the middle subtree, rewire and refresh heights.
-    (void)link;
+    Node* old_root = link;
+    Node* pivot = old_root->right;
+    old_root->right = pivot->left;
+    pivot->left = old_root;
+    refresh(old_root);
+    refresh(pivot);
+    link = pivot;
 }
 void IntAVL::rotate_right(Node*& link) noexcept {
-    // TODO 3: mirror the left rotation.
-    (void)link;
+    Node* old_root = link;
+    Node* pivot = old_root->left;
+    old_root->left = pivot->right;
+    pivot->right = old_root;
+    refresh(old_root);
+    refresh(pivot);
+    link = pivot;
 }
 void IntAVL::rebalance(Node*& link) noexcept {
-    // TODO 4: distinguish LL, RR, LR and RL using balance factors.
-    (void)link;
+    if (!link) return;
+    auto h = [](const Node* n) { return n ? n->height : 0; };
+    auto bf = [&](const Node* n) { return h(n->left) - h(n->right); };
+    const int balance = bf(link);
+    if (balance > 1) {
+        if (bf(link->left) < 0) rotate_left(link->left);
+        rotate_right(link);
+    } else if (balance < -1) {
+        if (bf(link->right) > 0) rotate_right(link->right);
+        rotate_left(link);
+    }
 }
 bool IntAVL::insert_at(Node*& link, int key) {
     if (!link) {
@@ -70,11 +91,9 @@ bool IntAVL::validate(const Node* p, std::optional<int> lo,
     if (!validate(p->left, lo, p->key, count, left_height) ||
         !validate(p->right, p->key, hi, count, right_height)) return false;
     actual_height = 1 + std::max(left_height, right_height);
-    // TODO 5: check stored height and local AVL balance bound.
-    (void)actual_height;
-    (void)left_height;
-    (void)right_height;
-    return false;
+    if (p->height != actual_height) return false;
+    if (std::abs(left_height - right_height) > 1) return false;
+    return true;
 }
 bool IntAVL::check_invariant() const noexcept {
     std::size_t count = 0;
